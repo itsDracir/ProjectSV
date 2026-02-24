@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Be My Valentine? ❤️</title>
+    <style>
+        /* --- CONFIGURACIÓN DE PANTALLA --- */
+        * { box-sizing: border-box; }
+        
+        html, body {
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: url('background.jpg'); 
+            background-repeat: repeat;
+            background-size: 350px;
+            background-color: #fce4ec;
+            transition: background 0.4s ease-in-out;
+        }
+
+        /* --- ESTADO: MODO PALOMA (COLORES NORMALES) --- */
+        body.pigeon-mode {
+            background-image: url('pigeon_background2.png') !important;
+            background-size: 100% auto;
+            background-repeat: repeat-y;
+            background-position: center top;
+            /* Eliminado filter: brightness para corregir saturación */
+        }
+
+        body.victory-mode {
+            background-image: none !important;
+            background-color: #ff4d6d !important;
+        }
+
+        /* --- INTERFAZ --- */
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 3rem;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(255, 77, 109, 0.3);
+            text-align: center;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+            min-width: 400px;
+            max-width: 550px;
+        }
+
+        h1, h2 { color: #ff4d6d; margin-bottom: 30px; }
+
+        .btn-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            min-height: 100px;
+        }
+
+        button {
+            padding: 16px 45px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        #yesBtn, .confirm-btn { background-color: #ff4d6d; color: white; }
+
+        #noBtn {
+            background-color: #8e9aaf;
+            color: white;
+            z-index: 999;
+            position: relative;
+            transition: none;
+        }
+
+        /* --- OVERLAY PALOMA (COLORES NORMALES) --- */
+        #pigeonOverlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            /* Añadimos un fondo oscuro sutil para que las palomas resalten sin cambiar su saturación */
+            background-color: rgba(0, 0, 0, 0.5); 
+            z-index: 10000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            /* Eliminado filter: brightness para corregir saturación */
+        }
+
+        #pigeonOverlay img {
+            max-width: 90%;
+            max-height: 70vh; 
+            border: 8px solid #ff0000; 
+            border-radius: 15px;
+            box-shadow: 0 0 60px rgba(0,0,0,0.8); 
+            object-fit: contain; 
+        }
+
+        .back-btn {
+            margin-top: 25px;
+            background: white;
+            padding: 12px 35px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #ff0000;
+            cursor: pointer;
+        }
+
+        /* --- PANTALLA FINAL --- */
+        .success-content { 
+            display: none; 
+            text-align: center; 
+            z-index: 100; 
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            overflow-y: auto; /* Permite scroll si el mensaje es largo */
+            max-height: 100vh;
+            padding: 20px;
+        }
+
+        .gif-container {
+            max-width: 80%;
+            max-height: 45vh;
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .gif-container:hover { transform: scale(1.02); }
+        .gif-container img { width: 100%; height: auto; display: block; }
+
+        /* --- CAJA SECRETA --- */
+        .secret-box-container {
+            width: 80%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .secret-trigger {
+            background-color: white;
+            color: #ff4d6d;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .secret-content {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            background-color: rgba(255, 255, 255, 0.95);
+            color: #ff4d6d;
+            border-radius: 20px;
+            margin-top: 15px;
+            transition: max-height 0.5s ease-in-out, opacity 0.5s ease-in-out;
+        }
+
+        .secret-content p {
+            margin: 0;
+            padding: 25px;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        /* Estilo para el enlace clickable */
+        .netflix-link {
+            display: block;
+            margin-top: 10px;
+            color: #e50914; /* Rojo Netflix */
+            font-weight: bold;
+            text-decoration: underline;
+            word-break: break-all;
+        }
+
+        .secret-box-container.is-open .secret-content {
+            max-height: 500px;
+            opacity: 1;
+        }
+
+        .secret-box-container.is-open .secret-trigger {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="mainContainer">
+        <h1>Do you want to be my valentine? ❤️</h1>
+        <div class="btn-wrapper">
+            <button id="yesBtn" onclick="goToConfirmation()">Yes</button>
+            <button id="noBtn" onmouseenter="showAngryPigeon()">No</button>
+        </div>
+    </div>
+
+    <div class="container" id="confirmationContainer" style="display: none;">
+        <h2>By clicking this you confirm to stay with me all of your life. 💍</h2>
+        <div class="btn-wrapper">
+            <button class="confirm-btn" onclick="goToVictory()">I CONFIRM</button>
+        </div>
+    </div>
+
+    <div id="pigeonOverlay">
+        <img id="pigeonImg" src="" alt="Angry Pigeon">
+        <h2 style="font-size: 4rem; color: #ff0000; font-family: Impact; margin-top: 20px; text-shadow: 4px 4px 15px black;">WHAT ARE YOU TRYING TO PRESS?!</h2>
+        <button class="back-btn" onclick="closePigeonMode()">Sorry, my mistake...</button>
+    </div>
+
+    <div class="success-content" id="successScreen">
+        <h1 style="font-size: 4rem; color: white; margin-top: 20px;">I LOVE YOU! ❤️😍</h1>
+        
+        <div class="gif-container" onclick="cambiarGif()">
+             <img id="gifVictoria" src="duckysleepyduck.gif" alt="Victoria">
+        </div>
+
+        <div class="secret-box-container" id="secretBox">
+            <div class="secret-trigger" onclick="revealSecret()">
+                ✨ Click for a secret message ✨
+            </div>
+            <div class="secret-content">
+                <p>
+                    Thank you for everything you have done for me, I can't imagine my life without you right now! Here is a little gift so our Netflix sessions never stop! 💕<br><br>
+                    <strong>NAAH9PW72QQN8YFL</strong><br>
+                    <a href="https://www.netflix.com/cz/redeem" target="_blank" class="netflix-link">💗Reedem Code Here💗</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const listaGifs = [
+            'duckysleepyduck.gif', 
+            'duck.gif', 
+            'pigeon.gif', 
+            'cute-love.gif'
+        ];
+        let indiceGifActual = 0;
+
+        function cambiarGif() {
+            indiceGifActual = (indiceGifActual + 1) % listaGifs.length;
+            document.getElementById('gifVictoria').src = listaGifs[indiceGifActual];
+        }
+
+        const noBtn = document.getElementById('noBtn');
+        const overlay = document.getElementById('pigeonOverlay');
+        const pigeonImg = document.getElementById('pigeonImg');
+        const mainContainer = document.getElementById('mainContainer');
+        const confirmationContainer = document.getElementById('confirmationContainer');
+        const successScreen = document.getElementById('successScreen');
+        const secretBox = document.getElementById('secretBox');
+
+        const pigeonImages = ['angry_pigeon0.png', 'angry_pigeon1.png', 'angry_pigeon2.png', 'angry_pigeon3.png', 'angry_pigeon4.png', 'angry_pigeon5.png', 'angry_pigeon6.png', 'angry_pigeon7.png'];
+        const positions = [["15%","15%"], ["15%","50%"], ["15%","85%"], ["50%","15%"], ["50%","50%"], ["50%","85%"], ["85%","15%"], ["85%","50%"], ["85%","85%"]];
+
+        function showAngryPigeon() {
+            document.body.classList.add('pigeon-mode');
+            mainContainer.style.display = 'none';
+            pigeonImg.src = `angry_pigeon/${pigeonImages[Math.floor(Math.random() * pigeonImages.length)]}`;
+            overlay.style.display = 'flex';
+            const [newTop, newLeft] = positions[Math.floor(Math.random() * positions.length)];
+            noBtn.style.position = 'fixed';
+            noBtn.style.top = newTop;
+            noBtn.style.left = newLeft;
+            noBtn.style.transform = "translate(-50%, -50%)";
+        }
+
+        function closePigeonMode() {
+            overlay.style.display = 'none';
+            mainContainer.style.display = 'block';
+            document.body.classList.remove('pigeon-mode');
+        }
+
+        function goToConfirmation() {
+            mainContainer.style.display = 'none';
+            noBtn.style.display = 'none';
+            confirmationContainer.style.display = 'block';
+        }
+
+        function goToVictory() {
+            confirmationContainer.style.display = 'none';
+            document.body.classList.add('victory-mode');
+            successScreen.style.display = 'flex'; 
+        }
+
+        function revealSecret() {
+            secretBox.classList.add('is-open');
+        }
+    </script>
+</body>
+</html>
